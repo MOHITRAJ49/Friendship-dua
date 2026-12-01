@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIKASH × MOHIT // CSE (AI & ML) — BEU</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #06070a;
+      --surface: rgba(15, 18, 26, 0.72);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-bright: rgba(255, 255, 255, 0.28);
+      --text: #f3f4f8;
+      --muted: #8b92a5;
+      --accent-vikash: #ec4899;
+      --accent-mohit: #ef4444;
+      --accent-cyan: #00f0ff;
+      --grid-line: rgba(255, 255, 255, 0.04);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      cursor: none;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: var(--bg);
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .swiss-grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 6vw 6vw;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #webgl-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: auto;
+    }
+
+    .cursor-dot, .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.25s ease, height 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    }
+    .cursor-dot {
+      width: 6px;
+      height: 6px;
+      background: #fff;
+    }
+    .cursor-ring {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+    body.hovering .cursor-ring {
+      width: 64px;
+      height: 64px;
+      border-color: var(--accent-cyan);
+      background: rgba(0, 240, 255, 0.08);
+    }
+
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: #040508;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem;
+      transition: transform 0.8s cubic-bezier(0.86, 0, 0.07, 1), opacity 0.8s ease;
+    }
+    #preloader.loaded {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .loader-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+    }
+    .loader-counter {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(4rem, 12vw, 10rem);
+      font-weight: 800;
+      line-height: 0.9;
+      background: linear-gradient(90deg, #fff, var(--accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      padding: 1.1rem 3vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(6, 7, 10, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .beu-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.4rem 0.85rem;
+      border: 1px solid var(--border-bright);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.03);
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.3s ease;
+    }
+    .beu-badge:hover {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
+    }
+    .beu-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+    .beu-text strong {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+    }
+    .beu-text span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+    nav a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-decoration: none;
+      position: relative;
+      transition: color 0.3s;
+    }
+    nav a:hover {
+      color: #fff;
+    }
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0%;
+      height: 1px;
+      background: var(--accent-cyan);
+      transition: width 0.3s ease;
+    }
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    .upload-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 0.5rem 0.95rem;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      color: var(--accent-cyan);
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      transition: all 0.3s ease;
+    }
+    .upload-btn:hover {
+      background: var(--accent-cyan);
+      color: #000;
+    }
+
+    main {
+      position: relative;
+      z-index: 10;
+      pointer-events: none;
+    }
+    section, footer {
+      pointer-events: auto;
+    }
+
+    .hero {
+      min-height: 100vh;
+      padding: 8.5rem 3vw 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      pointer-events: none;
+    }
+    .hero * {
+      pointer-events: auto;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(10, 12, 18, 0.75);
+      color: #fff;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.4); }
+    }
+
+    .hero-title-wrap {
+      margin: auto 0;
+      padding: 2rem 0;
+    }
+    .hero-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--accent-cyan);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(3.1rem, 8.6vw, 8.8rem);
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+    .hero-title .line {
+      display: block;
+      overflow: hidden;
+    }
+    .hero-title .outline {
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.65);
+      transition: all 0.4s ease;
+    }
+    .hero-title .outline:hover {
+      color: #fff;
+      -webkit-text-stroke: 1.5px #fff;
+    }
+    .hero-title .amp {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 300;
+      color: var(--accent-cyan);
+    }
+
+    .hero-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      align-items: end;
+    }
+    .hero-desc {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: #cbd2e4;
+      max-width: 48ch;
+    }
+    .hero-stat {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .hero-stat span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+    .hero-stat strong {
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    .marquee-wrap {
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 10, 15, 0.85);
+      padding: 1rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+      display: flex;
+    }
+    .marquee-track {
+      display: flex;
+      gap: 3rem;
+      animation: marquee 26s linear infinite;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.75);
+    }
+    .marquee-track span.dot {
+      color: var(--accent-cyan);
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .section-block {
+      padding: 6.5rem 3vw;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(6,7,10,0.45) 0%, rgba(6,7,10,0.88) 100%);
+      backdrop-filter: blur(6px);
+    }
+    .sec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 4rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .sec-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--accent-cyan);
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .sec-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 4.4rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+    }
+    .sec-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      max-width: 38ch;
+      text-align: right;
+    }
+
+    .duo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2.5rem;
+    }
+    .profile-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+    .profile-card.vikash:hover {
+      border-color: var(--accent-vikash);
+      box-shadow: 0 25px 60px -15px rgba(236, 72, 153, 0.25);
+    }
+    .profile-card.mohit:hover {
+      border-color: var(--accent-mohit);
+      box-shadow: 0 25px 60px -15px rgba(239, 68, 68, 0.25);
+    }
+
+    .card-glow {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.22;
+      pointer-events: none;
+      top: -80px;
+      right: -80px;
+    }
+    .vikash .card-glow { background: var(--accent-vikash); }
+    .mohit .card-glow { background: var(--accent-mohit); }
+
+    .card-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+    }
+    .shirt-tag {
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .vikash .shirt-tag {
+      background: rgba(236, 72, 153, 0.15);
+      border: 1px solid rgba(236, 72, 153, 0.5);
+      color: #f472b6;
+    }
+    .mohit .shirt-tag {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #f87171;
+    }
+
+    .avatar-frame {
+      width: 100%;
+      height: 360px;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border);
+      background: #0d1017;
+    }
+    .avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .profile-card:hover .avatar-frame img {
+      transform: scale(1.06);
+    }
+    .avatar-frame img.focus-vikash {
+      object-position: 22% 28%;
+    }
+    .avatar-frame img.focus-mohit {
+      object-position: 78% 35%;
+    }
+    .hud-overlay {
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+    }
+
+    .profile-name {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .profile-role {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--accent-cyan);
+      margin-bottom: 1.25rem;
+    }
+    .profile-bio {
+      color: #b8c0d4;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      margin-bottom: 1.75rem;
+    }
+    .skill-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .skill-chips span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 0.35rem 0.75rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: #e2e8f0;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+    .holo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.25rem;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease, border-color 0.3s ease;
+    }
+    .holo-card:hover {
+      border-color: var(--accent-cyan);
+    }
+    .holo-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 1.25rem;
+      background: #0d1017;
+    }
+    .holo-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .holo-card:hover .holo-img-wrap img {
+      transform: scale(1.07);
+    }
+    .scan-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+      box-shadow: 0 0 15px var(--accent-cyan);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .holo-card:hover .scan-line {
+      opacity: 1;
+      animation: scan 2.2s linear infinite;
+    }
+    @keyframes scan {
+      0% { top: 0%; }
+      100% { top: 100%; }
+    }
+    .holo-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent-cyan);
+      margin-bottom: 0.45rem;
+    }
+    .holo-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    .holo-caption {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .focus-3d-btn {
+      margin-top: 1rem;
+      width: 100%;
+      padding: 0.65rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      transition: all 0.3s;
+    }
+    .focus-3d-btn:hover {
+      background: var(--accent-cyan);
+      color: #000;
+      border-color: var(--accent-cyan);
+      font-weight: 700;
+    }
+
+    .beu-showcase {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 3rem;
+      align-items: center;
+    }
+    .beu-emblem-card {
+      background: radial-gradient(circle at center, rgba(0, 240, 255, 0.12) 0%, rgba(12, 15, 24, 0.9) 70%);
+      border: 1px solid var(--border-bright);
+      border-radius: 24px;
+      padding: 3rem 2rem;
+      text-align: center;
+      position: relative;
+    }
+    .beu-emblem-card svg {
+      width: 190px;
+      height: 190px;
+      margin: 0 auto 1.5rem;
+      filter: drop-shadow(0 0 25px rgba(0, 240, 255, 0.35));
+      animation: floatY 5s ease-in-out infinite;
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    .beu-emblem-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.4rem;
+    }
+    .beu-emblem-card p {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+    .matrix-item {
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.02);
+      transition: all 0.3s ease;
+    }
+    .matrix-item:hover {
+      border-color: var(--border-bright);
+      background: rgba(255, 255, 255, 0.04);
+      transform: translateY(-4px);
+    }
+    .matrix-item span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent-cyan);
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    .matrix-item h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      margin-bottom: 0.4rem;
+    }
+    .matrix-item p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    footer {
+      padding: 6rem 3vw 3rem;
+      background: #040508;
+      position: relative;
+      z-index: 10;
+    }
+    .footer-cta {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 7vw, 6.8rem);
+      font-weight: 800;
+      line-height: 0.95;
+      text-transform: uppercase;
+      margin-bottom: 3rem;
+    }
+    .footer-cta span {
+      color: var(--accent-cyan);
+    }
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .scene-controls {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 90;
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(10, 12, 18, 0.8);
+      border: 1px solid var(--border-bright);
+      padding: 0.45rem;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+    }
+    .scene-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      transition: all 0.25s;
+    }
+    .scene-btn.active, .scene-btn:hover {
+      background: var(--accent-cyan);
+      color: #000;
+      font-weight: 700;
+    }
+
+    @media (max-width: 960px) {
+      .duo-grid, .gallery-grid, .beu-showcase, .hero-bottom-grid {
+        grid-template-columns: 1fr;
+      }
+      .sec-sub { text-align: left; }
+      nav { display: none; }
+      * { cursor: auto; }
+      .cursor-dot, .cursor-ring { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Preloader -->
+  <div id="preloader">
+    <div class="loader-top">
+      <span>BEU // PATNA — CSE (AI & ML)</span>
+      <span>INITIALIZING WEBGL 3D CORE...</span>
+    </div>
+    <div class="loader-counter" id="loader-num">00%</div>
+  </div>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursor-dot"></div>
+  <div class="cursor-ring" id="cursor-ring"></div>
+
+  <!-- Architectural Background Grid -->
+  <div class="swiss-grid-bg"></div>
+
+  <!-- Interactive 3D Three.js Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Top Navigation -->
+  <header>
+    <div class="brand-cluster">
+      <a href="#top" class="beu-badge hover-target">
+        <svg width="34" height="34" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="50,3 93,27 93,73 50,97 7,73 7,27" stroke="#00f0ff" stroke-width="4" fill="rgba(0,240,255,0.08)"/>
+          <circle cx="50" cy="50" r="31" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 4"/>
+          <circle cx="50" cy="50" r="19" stroke="#ec4899" stroke-width="3"/>
+          <path d="M36 54 L50 48 L64 54 L64 64 L50 58 L36 64 Z" fill="#00f0ff"/>
+          <circle cx="50" cy="36" r="4" fill="#ef4444"/>
+          <line x1="50" y1="22" x2="50" y2="31" stroke="#00f0ff" stroke-width="2.5"/>
+        </svg>
+        <div class="beu-text">
+          <strong>BEU // PATNA</strong>
+          <span>Bihar Engineering University</span>
+        </div>
+      </a>
+    </div>
+
+    <nav>
+      <a href="#duo" class="hover-target">01. The Duo</a>
+      <a href="#gallery" class="hover-target">02. 3D Memories</a>
+      <a href="#university" class="hover-target">03. BEU & AI/ML</a>
+      <a href="#connect" class="hover-target">04. Connect</a>
+    </nav>
+
+    <div>
+      <input type="file" id="photo-uploader" accept="image/*" multiple hidden />
+      <button class="upload-btn hover-target" onclick="document.getElementById('photo-uploader').click()">
+        + Preview 3 Photos
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating 3D Mode Switcher -->
+  <div class="scene-controls">
+    <button class="scene-btn active hover-target" onclick="set3DMode('orbit', this)">3D Orbit</button>
+    <button class="scene-btn hover-target" onclick="set3DMode('showcase', this)">Photo Stage</button>
+    <button class="scene-btn hover-target" onclick="set3DMode('neural', this)">AI Core</button>
+  </div>
+
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="hero-meta-row">
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span>B.TECH CSE (AI & ML) // BATCH OF 2026–2030</span>
+        </div>
+        <div>BIHAR ENGINEERING UNIVERSITY • PATNA, BIHAR</div>
+      </div>
+
+      <div class="hero-title-wrap">
+        <span class="hero-kicker">// ARCHITECTING INTELLIGENCE & CODE</span>
+        <h1 class="hero-title">
+          <span class="line">VIKASH <span class="amp">&</span></span>
+          <span class="line outline">MOHIT RAJ</span>
+        </h1>
+      </div>
+
+      <div class="hero-bottom-grid">
+        <p class="hero-desc">
+          Two Computer Science & Engineering (AI & ML) undergraduates at <strong>Bihar Engineering University (BEU)</strong>—building neural architectures, full-stack systems, and future-ready software from campus to production.
+        </p>
+        <div class="hero-stat">
+          <span>CO-FOUNDER 01 // PINK SHIRT</span>
+          <strong style="color: var(--accent-vikash);">Vikash Kumar Singh</strong>
+        </div>
+        <div class="hero-stat">
+          <span>CO-FOUNDER 02 // RED T-SHIRT</span>
+          <strong style="color: var(--accent-mohit);">Mohit Raj</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- KINETIC MARQUEE -->
+    <div class="marquee-wrap">
+      <div class="marquee-track">
+        <span>BIHAR ENGINEERING UNIVERSITY</span><span class="dot">✦</span>
+        <span>CSE — ARTIFICIAL INTELLIGENCE & MACHINE LEARNING</span><span class="dot">✦</span>
+        <span>VIKASH KUMAR SINGH</span><span class="dot">✦</span>
+        <span>MOHIT RAJ</span><span class="dot">✦</span>
+        <span>WEBGL / THREE.JS / NEURAL NETWORKS</span><span class="dot">✦</span>
+        <span>BIHAR ENGINEERING UNIVERSITY</span><span class="dot">✦</span>
+        <span>CSE — ARTIFICIAL INTELLIGENCE & MACHINE LEARNING</span><span class="dot">✦</span>
+        <span>VIKASH KUMAR SINGH</span><span class="dot">✦</span>
+        <span>MOHIT RAJ</span><span class="dot">✦</span>
+        <span>WEBGL / THREE.JS / NEURAL NETWORKS</span><span class="dot">✦</span>
+      </div>
+    </div>
+
+    <!-- SECTION 01: THE DUO PROFILES -->
+    <section id="duo" class="section-block">
+      <div class="sec-header">
+        <div>
+          <span class="sec-num">// 01 — IDENTITY MATRIX</span>
+          <h2 class="sec-title">THE CSE DUO</h2>
+        </div>
+        <p class="sec-sub">
+          Pink Shirt (Vikash Kumar Singh) & Red T-Shirt (Mohit Raj). Move cursor across cards for 3D gyroscope tilt.
+        </p>
+      </div>
+
+      <div class="duo-grid">
+        <!-- VIKASH KUMAR SINGH -->
+        <article class="profile-card vikash tilt-card hover-target">
+          <div class="card-glow"></div>
+          <div class="card-top-bar">
+            <span>ID: BEU-CSE-01</span>
+            <span class="shirt-tag">● Pink Shirt Signature</span>
+          </div>
+
+          <div class="avatar-frame">
+            <img data-photo-slot="0" class="focus-vikash" alt="Vikash Kumar Singh in Pink Shirt" />
+            <div class="hud-overlay">
+              <div style="display:flex; justify-content:space-between;">
+                <span>[NODE_01 // ACTIVE]</span>
+                <span>BEU_CSE_AIML</span>
+              </div>
+              <div>SUBJECT: VIKASH KUMAR SINGH</div>
+            </div>
+          </div>
+
+          <h3 class="profile-name">Vikash Kumar Singh</h3>
+          <div class="profile-role">B.Tech CSE (AI & ML) • Bihar Engineering University</div>
+          <p class="profile-bio">
+            Systems thinker, algorithmic problem solver, and co-builder. Focused on machine learning pipelines, scalable backend logic, and turning ambitious engineering ideas into clean, deployable code.
+          </p>
+          <div class="skill-chips">
+            <span>C / C++</span>
+            <span>Python</span>
+            <span>Machine Learning</span>
+            <span>Data Structures</span>
+            <span>System Design</span>
+          </div>
+        </article>
+
+        <!-- MOHIT RAJ -->
+        <article class="profile-card mohit tilt-card hover-target">
+          <div class="card-glow"></div>
+          <div class="card-top-bar">
+            <span>ID: BEU-CSE-02</span>
+            <span class="shirt-tag">● Red T-Shirt Signature</span>
+          </div>
+
+          <div class="avatar-frame">
+            <img data-photo-slot="0" class="focus-mohit" alt="Mohit Raj in Red T-Shirt" />
+            <div class="hud-overlay">
+              <div style="display:flex; justify-content:space-between;">
+                <span>[NODE_02 // ACTIVE]</span>
+                <span>BEU_CSE_AIML</span>
+              </div>
+              <div>SUBJECT: MOHIT RAJ</div>
+            </div>
+          </div>
+
+          <h3 class="profile-name">Mohit Raj</h3>
+          <div class="profile-role">B.Tech CSE (AI & ML) • Bihar Engineering University</div>
+          <p class="profile-bio">
+            AI & Machine Learning undergraduate passionate about neural architectures, C programming fundamentals, interactive web engineering, and high-precision creative execution.
+          </p>
+          <div class="skill-chips">
+            <span>Artificial Intelligence</span>
+            <span>C Programming</span>
+            <span>Linear Algebra</span>
+            <span>WebGL / UI</span>
+            <span>Neural Nets</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 02: 3D HOLOGRAPHIC PHOTO GALLERY -->
+    <section id="gallery" class="section-block">
+      <div class="sec-header">
+        <div>
+          <span class="sec-num">// 02 — SPATIAL ARCHIVE</span>
+          <h2 class="sec-title">3D MEMORY NODES</h2>
+        </div>
+        <p class="sec-sub">
+          All three captures are mapped live onto floating 3D planes in the WebGL background. Click any card to inspect it in 3D space.
+        </p>
+      </div>
+
+      <div class="gallery-grid">
+        <!-- Photo 1 -->
+        <div class="holo-card tilt-card hover-target">
+          <div class="holo-img-wrap">
+            <img data-photo-slot="0" alt="Railway Platform Night Journey" />
+            <div class="scan-line"></div>
+          </div>
+          <div class="holo-meta">
+            <span>CAPTURE_01 // TRANSIT</span>
+            <span>25.6° N, 85.1° E</span>
+          </div>
+          <h3 class="holo-title">Night Express Transit</h3>
+          <p class="holo-caption">
+            Vikash (pink shirt) & Mohit (red t-shirt) on the platform—late-night journeys fueling B.Tech CSE ambitions across Bihar.
+          </p>
+          <button class="focus-3d-btn" onclick="focusPhotoIn3D(0)">Inspect Plane 01 in 3D ↗</button>
+        </div>
+
+        <!-- Photo 2 -->
+        <div class="holo-card tilt-card hover-target">
+          <div class="holo-img-wrap">
+            <img data-photo-slot="1" alt="Heritage Temple Visit" />
+            <div class="scan-line"></div>
+          </div>
+          <div class="holo-meta">
+            <span>CAPTURE_02 // HERITAGE</span>
+            <span>BIHAR_SECTOR_02</span>
+          </div>
+          <h3 class="holo-title">Temple Courtyard Frame</h3>
+          <p class="holo-caption">
+            Stepping away from compilers and linear algebra for a daytime expedition under clear skies.
+          </p>
+          <button class="focus-3d-btn" onclick="focusPhotoIn3D(1)">Inspect Plane 02 in 3D ↗</button>
+        </div>
+
+        <!-- Photo 3 -->
+        <div class="holo-card tilt-card hover-target">
+          <div class="holo-img-wrap">
+            <img data-photo-slot="2" alt="Durga Mandir Gate Frame" />
+            <div class="scan-line"></div>
+          </div>
+          <div class="holo-meta">
+            <span>CAPTURE_03 // SHAKTI GATE</span>
+            <span>BIHAR_SECTOR_03</span>
+          </div>
+          <h3 class="holo-title">Sacred Archway</h3>
+          <p class="holo-caption">
+            Brotherhood beyond the classroom—captured outside the ornate temple entrance between semester sprints.
+          </p>
+          <button class="focus-3d-btn" onclick="focusPhotoIn3D(2)">Inspect Plane 03 in 3D ↗</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: BIHAR ENGINEERING UNIVERSITY (BEU) -->
+    <section id="university" class="section-block">
+      <div class="sec-header">
+        <div>
+          <span class="sec-num">// 03 — ACADEMIC CORE</span>
+          <h2 class="sec-title">BEU × CSE (AI & ML)</h2>
+        </div>
+        <p class="sec-sub">
+          Affiliated under Bihar Engineering University, Patna — engineering next-generation intelligence.
+        </p>
+      </div>
+
+      <div class="beu-showcase">
+        <div class="beu-emblem-card tilt-card hover-target">
+          <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="beuGrad" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00f0ff"/>
+                <stop offset="50%" stop-color="#ec4899"/>
+                <stop offset="100%" stop-color="#ef4444"/>
+              </linearGradient>
+            </defs>
+            <polygon points="100,8 182,54 182,146 100,192 18,146 18,54" stroke="url(#beuGrad)" stroke-width="4" fill="rgba(0,240,255,0.05)"/>
+            <circle cx="100" cy="100" r="68" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-dasharray="8 6"/>
+            <circle cx="100" cy="100" r="52" stroke="#00f0ff" stroke-width="2.5"/>
+            <circle cx="100" cy="100" r="34" stroke="#ec4899" stroke-width="4" stroke-dasharray="10 6"/>
+            <path d="M72 110 L100 98 L128 110 L128 128 L100 116 L72 128 Z" fill="url(#beuGrad)" opacity="0.9"/>
+            <line x1="100" y1="54" x2="100" y2="86" stroke="#fff" stroke-width="3"/>
+            <circle cx="100" cy="48" r="7" fill="#00f0ff"/>
+            <text x="100" y="154" text-anchor="middle" fill="#ffffff" font-family="Syne, sans-serif" font-weight="800" font-size="16" letter-spacing="4">BEU</text>
+          </svg>
+          <h3>BIHAR ENGINEERING UNIVERSITY</h3>
+          <p>PATNA • DEPARTMENT OF CSE (AI & ML)</p>
+        </div>
+
+        <div class="matrix-grid">
+          <div class="matrix-item hover-target">
+            <span>MODULE // 01</span>
+            <h4>Artificial Intelligence & ML</h4>
+            <p>Deep learning foundations, neural network topology, statistical modeling, and intelligent agents.</p>
+          </div>
+          <div class="matrix-item hover-target">
+            <span>MODULE // 02</span>
+            <h4>Core Systems & C/C++</h4>
+            <p>Low-level memory architecture, algorithms, data structures, and high-efficiency computation.</p>
+          </div>
+          <div class="matrix-item hover-target">
+            <span>MODULE // 03</span>
+            <h4>Mathematical Backbone</h4>
+            <p>Linear algebra, vector spaces, probability theory, and calculus powering modern AI models.</p>
+          </div>
+          <div class="matrix-item hover-target">
+            <span>MODULE // 04</span>
+            <h4>Full-Stack & 3D Web</h4>
+            <p>Interactive WebGL graphics, modern frontend engineering, and open-source GitHub collaboration.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer id="connect">
+    <div class="footer-cta">
+      BUILDING THE FUTURE<br />
+      <span>FROM BIHAR TO THE WORLD.</span>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 VIKASH KUMAR SINGH & MOHIT RAJ — B.TECH CSE (AI & ML)</div>
+      <div>BIHAR ENGINEERING UNIVERSITY (BEU)</div>
+      <div>HOSTED ON GITHUB PAGES // WEBGL 3D ENGINE</div>
+    </div>
+  </footer>
+
+  <script>
+    // 1. FAIL-SAFE PRELOADER
+    let count = 0;
+    const loaderNum = document.getElementById('loader-num');
+    const preloader = document.getElementById('preloader');
+    const finishLoader = () => preloader.classList.add('loaded');
+
+    const loaderInterval = setInterval(() => {
+      count += Math.floor(Math.random() * 18) + 10;
+      if (count >= 100) {
+        count = 100;
+        loaderNum.textContent = '100%';
+        clearInterval(loaderInterval);
+        setTimeout(finishLoader, 250);
+      } else {
+        loaderNum.textContent = (count < 10 ? '0' : '') + count + '%';
+      }
+    }, 40);
+    setTimeout(finishLoader, 2000); // Hard guarantee preloader never blocks GitHub Pages
+
+    // 2. MAGNETIC CURSOR
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+    let ringX = mouseX, ringY = mouseY;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      dot.style.left = mouseX + 'px';
+      dot.style.top = mouseY + 'px';
+    });
+
+    function animateCursor() {
+      ringX += (mouseX - ringX) * 0.16;
+      ringY += (mouseY - ringY) * 0.16;
+      ring.style.left = ringX + 'px';
+      ring.style.top = ringY + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    document.querySelectorAll('.hover-target').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+    });
+
+    // 3. 3D CARD TILT
+    document.querySelectorAll('.tilt-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -6;
+        const rotateY = ((x - centerX) / centerX) * 6;
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01, 1.01, 1.01)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+      });
+    });
+
+    // 4. SMART GITHUB PHOTO RESOLVER (Works with BOTH original WhatsApp filenames AND photo1/2/3.jpg!)
+    const photoCandidates = [
+      ['WhatsApp Image 2026-12-02 at 00.38.26.jpeg', 'photo1.jpg', 'photo1.jpeg', 'photo1.png'],
+      ['WhatsApp Image 2026-12-02 at 00.38.27.jpeg', 'photo2.jpg', 'photo2.jpeg', 'photo2.png'],
+      ['WhatsApp Image 2026-12-02 at 00.38.28.jpeg', 'photo3.jpg', 'photo3.jpeg', 'photo3.png']
+    ];
+
+    function createFallbackDataURL(label, accentHex) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 640;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 512, 640);
+      grad.addColorStop(0, '#0d1220');
+      grad.addColorStop(1, '#1a1025');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 640);
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(20, 20, 472, 600);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 32px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('VIKASH × MOHIT', 256, 285);
+      ctx.fillStyle = accentHex;
+      ctx.font = '18px monospace';
+      ctx.fillText(label, 256, 330);
+      ctx.fillStyle = '#8b92a5';
+      ctx.font = '15px monospace';
+      ctx.fillText('BEU PATNA • CSE (AI & ML)', 256, 370);
+      return c.toDataURL('image/png');
+    }
+
+    function resolveImageForSlot(slotIdx, onResolved) {
+      const list = photoCandidates[slotIdx];
+      let attempt = 0;
+
+      function tryNext() {
+        if (attempt >= list.length) {
+          const colors = ['#00f0ff', '#ec4899', '#ef4444'];
+          onResolved(createFallbackDataURL(`UPLOAD PHOTO 0${slotIdx + 1}`, colors[slotIdx]));
+          return;
+        }
+        const candidateUrl = encodeURI(list[attempt]);
+        attempt++;
+        const probe = new Image();
+        probe.onload = () => onResolved(candidateUrl);
+        probe.onerror = tryNext;
+        probe.src = candidateUrl;
+      }
+      tryNext();
+    }
+
+    // 5. THREE.JS 3D SCENE
+    const canvas = document.getElementById('webgl-canvas');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x06070a, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 14);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+
+    const pinkLight = new THREE.PointLight(0xec4899, 3.5, 30);
+    pinkLight.position.set(-7, 4, 6);
+    scene.add(pinkLight);
+
+    const redLight = new THREE.PointLight(0xef4444, 3.5, 30);
+    redLight.position.set(7, -3, 6);
+    scene.add(redLight);
+
+    const cyanLight = new THREE.PointLight(0x00f0ff, 3, 35);
+    cyanLight.position.set(0, 6, -4);
+    scene.add(cyanLight);
+
+    const coreGroup = new THREE.Group();
+    scene.add(coreGroup);
+
+    const coreMesh = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(2.2, 1),
+      new THREE.MeshStandardMaterial({ color: 0x00f0ff, wireframe: true, emissive: 0x006688, emissiveIntensity: 0.8 })
+    );
+    const innerMesh = new THREE.Mesh(
+      new THREE.OctahedronGeometry(1.25, 0),
+      new THREE.MeshStandardMaterial({ color: 0xec4899, metalness: 0.85, roughness: 0.2, emissive: 0x440022 })
+    );
+    const ring1 = new THREE.Mesh(
+      new THREE.TorusGeometry(3.4, 0.025, 16, 100),
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.45 })
+    );
+    const ring2 = new THREE.Mesh(
+      new THREE.TorusGeometry(4.1, 0.02, 16, 100),
+      new THREE.MeshBasicMaterial({ color: 0xec4899, transparent: true, opacity: 0.35 })
+    );
+    ring2.rotation.x = Math.PI / 3;
+    coreGroup.add(coreMesh, innerMesh, ring1, ring2);
+
+    const fallbackColors = ['#00f0ff', '#ec4899', '#ef4444'];
+    const photoMeshes = [];
+    const textureLoader = new THREE.TextureLoader();
+
+    const photoPositions = [
+      { x: -5.4, y: 1.4, z: 1.5, ry: 0.38 },
+      { x: 5.5, y: 1.1, z: 1.2, ry: -0.38 },
+      { x: 0.0, y: -3.2, z: 2.2, ry: 0.0 }
+    ];
+
+    [0, 1, 2].forEach((idx) => {
+      const geo = new THREE.PlaneGeometry(2.7, 3.4);
+      const mat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(photoPositions[idx].x, photoPositions[idx].y, photoPositions[idx].z);
+      mesh.rotation.y = photoPositions[idx].ry;
+
+      const borderGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.82, 3.52));
+      const borderMat = new THREE.LineBasicMaterial({ color: fallbackColors[idx] });
+      mesh.add(new THREE.LineSegments(borderGeo, borderMat));
+
+      scene.add(mesh);
+      photoMeshes.push(mesh);
+
+      // Resolve image for BOTH HTML cards and 3D WebGL planes
+      resolveImageForSlot(idx, (resolvedSrc) => {
+        document.querySelectorAll(`img[data-photo-slot="${idx}"]`).forEach(img => {
+          img.src = resolvedSrc;
+        });
+        textureLoader.load(resolvedSrc, (tex) => {
+          mat.map = tex;
+          mat.needsUpdate = true;
+        });
+      });
+    });
+
+    // Particle Cloud
+    const particlesCount = 900;
+    const posArray = new Float32Array(particlesCount * 3);
+    for (let i = 0; i < particlesCount * 3; i++) {
+      posArray[i] = (Math.random() - 0.5) * 42;
+    }
+    const particlesGeo = new THREE.BufferGeometry();
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    const particleSystem = new THREE.Points(
+      particlesGeo,
+      new THREE.PointsMaterial({ size: 0.06, color: 0x00f0ff, transparent: true, opacity: 0.7 })
+    );
+    scene.add(particleSystem);
+
+    let targetCamPos = new THREE.Vector3(0, 0, 14);
+    let targetLookAt = new THREE.Vector3(0, 0, 0);
+
+    window.set3DMode = function(mode, btn) {
+      document.querySelectorAll('.scene-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      if (mode === 'orbit') {
+        targetCamPos.set(0, 0, 14);
+        targetLookAt.set(0, 0, 0);
+      } else if (mode === 'showcase') {
+        targetCamPos.set(0, -0.5, 11.2);
+        targetLookAt.set(0, -0.4, 1.5);
+      } else if (mode === 'neural') {
+        targetCamPos.set(0, 0.5, 8.2);
+        targetLookAt.set(0, 0, 0);
+      }
+    };
+
+    window.focusPhotoIn3D = function(index) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const p = photoMeshes[index].position;
+      targetCamPos.set(p.x * 0.75, p.y, p.z + 5.2);
+      targetLookAt.set(p.x, p.y, p.z);
+      document.querySelectorAll('.scene-btn').forEach(b => b.classList.remove('active'));
+    };
+
+    // Instant Live Photo Previewer
+    document.getElementById('photo-uploader').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files).slice(0, 3);
+      files.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        document.querySelectorAll(`img[data-photo-slot="${idx}"]`).forEach(img => {
+          img.src = url;
+        });
+        textureLoader.load(url, (tex) => {
+          photoMeshes[idx].material.map = tex;
+          photoMeshes[idx].material.needsUpdate = true;
+        });
+      });
+    });
+
+    let scrollY = 0;
+    window.addEventListener('scroll', () => { scrollY = window.scrollY; });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      const t = clock.getElapsedTime();
+
+      coreMesh.rotation.y = t * 0.35;
+      coreMesh.rotation.x = t * 0.2;
+      innerMesh.rotation.y = -t * 0.6;
+      ring1.rotation.z = t * 0.4;
+      ring2.rotation.y = -t * 0.35;
+
+      photoMeshes.forEach((mesh, idx) => {
+        mesh.position.y = photoPositions[idx].y + Math.sin(t * 1.4 + idx * 1.8) * 0.25;
+        mesh.rotation.y = photoPositions[idx].ry + Math.cos(t * 0.9 + idx) * 0.08;
+      });
+
+      particleSystem.rotation.y = t * 0.03;
+
+      const normX = (mouseX / window.innerWidth - 0.5) * 2;
+      const normY = -(mouseY / window.innerHeight - 0.5) * 2;
+      const scrollOffset = scrollY * 0.0025;
+
+      camera.position.x += (targetCamPos.x + normX * 1.1 - camera.position.x) * 0.05;
+      camera.position.y += (targetCamPos.y + normY * 0.8 - scrollOffset - camera.position.y) * 0.05;
+      camera.position.z += (targetCamPos.z - camera.position.z) * 0.05;
+      camera.lookAt(targetLookAt);
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
